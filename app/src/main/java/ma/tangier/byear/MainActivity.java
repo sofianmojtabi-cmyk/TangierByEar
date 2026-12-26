@@ -6,10 +6,9 @@ import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
-import androidx.appcompat.app.AppCompatActivity;
 import androidx.webkit.WebViewAssetLoader;
 
-public class MainActivity extends AppCompatActivity {
+public class MainActivity extends android.app.Activity {
 
     // the whole game is bundled in assets/game; this origin makes fetch() and audio work
     private static final String START_URL = "https://appassets.androidplatform.net/assets/game/index.html";
