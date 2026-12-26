@@ -35,7 +35,7 @@ jobs:
           path: tangier-by-ear.apk
       - uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.1
-          name: طنجة بالودن 1.1
-          body: اللعبة كاملة داخل التطبيق، بلا أنترنت. النسخة موقعة وكتتنصب مباشرة.
+          tag_name: v1.2
+          name: طنجة بالودن 1.2
+          body: اللعبة كاملة داخل التطبيق، بلا أنترنت وبلا أي إذن. قارئ الشاشة كيبقى خدام، والتطبيق ما كيطلبش منك تحبسو.
           files: tangier-by-ear.apk

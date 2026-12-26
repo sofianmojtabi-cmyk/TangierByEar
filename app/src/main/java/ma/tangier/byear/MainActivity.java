@@ -2,6 +2,7 @@ package ma.tangier.byear;
 
 import android.os.Bundle;
 import android.view.View;
+import android.webkit.JavascriptInterface;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
 import android.webkit.WebView;
@@ -30,6 +31,7 @@ public class MainActivity extends android.app.Activity {
         web.getSettings().setAllowFileAccess(false);
         web.getSettings().setAllowContentAccess(false);
         web.setBackgroundColor(0xFF000000);
+        web.addJavascriptInterface(new Bridge(), "GTM");
         web.setWebViewClient(new WebViewClient() {
             @Override
             public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
@@ -39,6 +41,34 @@ public class MainActivity extends android.app.Activity {
         setContentView(web);
         hideSystemBars();
         web.loadUrl(START_URL);
+    }
+
+    /**
+     * The screen reader stays on the whole time.
+     * Before the game starts the page is a normal, labelled, readable screen: his screen reader can
+     * find the start button, the voice button and the commands button and activate them.
+     * Once he starts, the game speaks with its own voice and takes the whole screen, so the web view
+     * steps out of the screen reader's way instead of swallowing his gestures.
+     * The back button puts it back and returns him to the menu.
+     */
+    private class Bridge {
+        @JavascriptInterface
+        public void started() {
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    if (web != null) {
+                        web.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
+                    }
+                }
+            });
+        }
+    }
+
+    private void backToMenu() {
+        if (web == null) return;
+        web.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_AUTO);
+        web.reload();
     }
 
     private void hideSystemBars() {
@@ -52,7 +82,11 @@ public class MainActivity extends android.app.Activity {
 
     @Override
     public void onBackPressed() {
-        if (web != null && web.canGoBack()) web.goBack(); else super.onBackPressed();
+        if (web != null && web.getImportantForAccessibility() == View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS) {
+            backToMenu();
+            return;
+        }
+        super.onBackPressed();
     }
 
     @Override
