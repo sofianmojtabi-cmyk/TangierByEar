@@ -15,17 +15,27 @@ jobs:
           distribution: temurin
           java-version: '17'
       - uses: gradle/actions/setup-gradle@v3
+      - name: keystore
+        run: echo "${{ secrets.KEYSTORE_B64 }}" | base64 -d > "$RUNNER_TEMP/ks.p12"
       - name: build
-        run: gradle assembleDebug --no-daemon
-      - name: name it
-        run: cp app/build/outputs/apk/debug/app-debug.apk tangier-by-ear.apk
+        run: gradle assembleRelease --no-daemon
+      - name: sign
+        run: |
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$BT/zipalign" -p -f 4 app/build/outputs/apk/release/app-release-unsigned.apk "$RUNNER_TEMP/aligned.apk"
+          "$BT/apksigner" sign --ks "$RUNNER_TEMP/ks.p12" \
+            --ks-pass "pass:${{ secrets.KEYSTORE_PASS }}" \
+            --key-pass "pass:${{ secrets.KEYSTORE_PASS }}" \
+            --ks-key-alias tangier \
+            --out tangier-by-ear.apk "$RUNNER_TEMP/aligned.apk"
+          "$BT/apksigner" verify --print-certs tangier-by-ear.apk | head -3
       - uses: actions/upload-artifact@v4
         with:
           name: tangier-by-ear
           path: tangier-by-ear.apk
       - uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.0
-          name: طنجة بالودن 1.0
-          body: اللعبة كاملة داخل التطبيق، بلا أنترنت.
+          tag_name: v1.1
+          name: طنجة بالودن 1.1
+          body: اللعبة كاملة داخل التطبيق، بلا أنترنت. النسخة موقعة وكتتنصب مباشرة.
           files: tangier-by-ear.apk
